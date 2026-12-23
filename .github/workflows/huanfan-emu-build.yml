@@ -1,0 +1,57 @@
+name: HuanFan Emu Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: 'true'
+          packages: 'platform-tools platforms;android-37.1 build-tools;36.0.0'
+
+      - name: Get JBR 25
+        id: jbr
+        env:
+          JBR_URL: 'https://cache-redirector.jetbrains.com/intellij-jbr/jbrsdk_jcef-25.0.5.1-linux-x64-b635.117.tar.gz'
+          JBR_CHECKSUM_URL: 'https://cache-redirector.jetbrains.com/intellij-jbr/jbrsdk_jcef-25.0.5.1-linux-x64-b635.117.tar.gz.checksum'
+        run: python .github/workflows/download_jbr.py
+
+      - name: Setup JBR 25
+        uses: gmitch215/setup-java@6d2c5e1f82f180ae79f799f0ed6e3e5efb4e664d
+        with:
+          java-version: '25'
+          distribution: 'jdkfile'
+          jdkFile: '${{ steps.jbr.outputs.jbrLocation }}'
+
+      - name: Local properties
+        run: |
+          rm -f local.properties
+          echo "jvm.toolchain.version=25" >> local.properties
+          echo "sdk.dir=$ANDROID_SDK_ROOT" >> local.properties
+          echo "ani.android.abis=x86_64" >> local.properties
+          echo "kotlin.native.ignoreDisabledTargets=true" >> local.properties
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Build debug APK (x86_64 emulator)
+        run: ./gradlew assembleDefaultDebug -Dfile.encoding=UTF-8 "-Dorg.gradle.jvmargs=-Xmx8g" "-Pkotlin.compiler.execution.strategy=in-process"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: huanfan-emu-apk
+          path: app/android/build/outputs/apk/**/*.apk
+          if-no-files-found: error
