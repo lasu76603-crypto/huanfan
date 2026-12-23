@@ -246,6 +246,9 @@ fun modifyColorSchemeForBlackBackground(
             surfaceContainerHighest = Color.Black,
             surfaceDim = Color.Black,
             surfaceBright = Color.Black,
+            surfaceTint = Color.Transparent,
+            inverseSurface = Color.Black,
+            inverseOnSurface = Color.White,
         )
     } else colorScheme
 }

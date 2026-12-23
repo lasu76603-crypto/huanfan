@@ -38,11 +38,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -59,10 +67,25 @@ internal fun GlassNavigationBar(
     val currentOnItemClick by rememberUpdatedState(onItemClick)
     val selectedIndex = items.indexOfFirst { it.selected }
 
+    // 拖拽松手后的乐观落点: 选中状态更新前胶囊先停在目标格, 不跳回旧格
+    var settlingIndex by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(selectedIndex, settlingIndex) {
+        val settling = settlingIndex ?: return@LaunchedEffect
+        if (settling == selectedIndex) {
+            settlingIndex = null
+        } else {
+            // 导航未生效时回落到真实选中格
+            delay(600)
+            if (settlingIndex == settling && selectedIndex != settling) {
+                settlingIndex = null
+            }
+        }
+    }
+
     // 胶囊在格子间滑动
     val animatedIndex by animateFloatAsState(
-        targetValue = selectedIndex.coerceAtLeast(0).toFloat(),
-        animationSpec = tween(500, easing = FastOutSlowInEasing),
+        targetValue = (settlingIndex ?: selectedIndex).coerceAtLeast(0).toFloat(),
+        animationSpec = tween(220, easing = FastOutSlowInEasing),
         label = "pillIndex",
     )
 
@@ -153,6 +176,8 @@ internal fun GlassNavigationBar(
                             if (dragging) {
                                 val target = ((startBase + currentOffset) / cellWidth)
                                     .roundToInt().coerceIn(0, items.lastIndex)
+                                // 先定落点再清拖拽偏移, 胶囊不跳回旧格
+                                settlingIndex = if (items[target].enabled) target else startIndex
                                 isDragging = false
                                 dragStartIndex = -1
                                 dragOffsetPx = 0f
@@ -301,16 +326,40 @@ internal fun GlassNavigationBar(
                             0f
                         }
 
+                        val barColors = item.colors?.navigationBarItemColors
+                        val iconColor = if (barColors != null) {
+                            lerp(barColors.unselectedIconColor, barColors.selectedIconColor, selectedProgress)
+                        } else {
+                            contentColor
+                        }
+                        val textColor = if (barColors != null) {
+                            lerp(barColors.unselectedTextColor, barColors.selectedTextColor, selectedProgress)
+                        } else {
+                            contentColor
+                        }
                         Box(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
                                 .padding(vertical = 4.dp)
-                                .then(item.modifier),
+                                .then(item.modifier)
+                                // 语义层提供读屏/辅助操作入口, 指针仍由父级手势处理, 不双触发
+                                .semantics(mergeDescendants = true) {
+                                    role = Role.Tab
+                                    selected = item.selected
+                                    if (item.enabled) {
+                                        onClick {
+                                            currentOnItemClick(item)
+                                            true
+                                        }
+                                    } else {
+                                        disabled()
+                                    }
+                                },
                             contentAlignment = Alignment.Center,
                         ) {
                             CompositionLocalProvider(
-                                LocalContentColor provides contentColor.copy(alpha = alpha),
+                                LocalContentColor provides iconColor.copy(alpha = alpha),
                             ) {
                                 Column(
                                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -338,7 +387,11 @@ internal fun GlassNavigationBar(
                                                     scaleY = 1f
                                                 }
                                         ) {
-                                            label()
+                                            CompositionLocalProvider(
+                                                LocalContentColor provides textColor.copy(alpha = alpha),
+                                            ) {
+                                                label()
+                                            }
                                         }
                                     }
                                 }
