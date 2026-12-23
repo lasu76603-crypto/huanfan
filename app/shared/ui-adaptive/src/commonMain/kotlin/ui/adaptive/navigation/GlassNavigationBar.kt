@@ -1,0 +1,358 @@
+/*
+ * Copyright (C) 2024-2025 OpenAni and contributors.
+ *
+ * 此源代码的使用受 GNU AFFERO GENERAL PUBLIC LICENSE version 3 许可证的约束, 可以在以下链接找到该许可证.
+ * Use of this source code is governed by the GNU AGPLv3 license, which can be found at the following link.
+ *
+ * https://github.com/open-ani/ani/blob/main/LICENSE
+ */
+
+/*
+From Uiverse.io by Pradeepsaranbishnoi - https://uiverse.io/Pradeepsaranbishnoi/itchy-seahorse-91
+MIT License, Copyright (c) Pradeepsaranbishnoi (Pradeep Saran)
+ */
+
+package me.him188.ani.app.ui.adaptive.navigation
+
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.dp
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun GlassNavigationBar(
+    items: List<NavigationSuiteItem>,
+    onItemClick: (NavigationSuiteItem) -> Unit,
+    containerColor: Color,
+    contentColor: Color,
+    windowInsets: WindowInsets,
+    modifier: Modifier = Modifier,
+) {
+    if (items.isEmpty()) return
+
+    val currentOnItemClick by rememberUpdatedState(onItemClick)
+    val selectedIndex = items.indexOfFirst { it.selected }
+
+    // 胶囊在格子间滑动
+    val animatedIndex by animateFloatAsState(
+        targetValue = selectedIndex.coerceAtLeast(0).toFloat(),
+        animationSpec = tween(500, easing = FastOutSlowInEasing),
+        label = "pillIndex",
+    )
+
+    // 选中变化时从头重播高光扫过
+    val highlightProgress = remember { mutableFloatStateOf(0f) }
+    if (selectedIndex >= 0) {
+        key(selectedIndex) {
+            var target by remember { mutableStateOf(0f) }
+            val progress by animateFloatAsState(
+                targetValue = target,
+                animationSpec = tween(500, easing = FastOutSlowInEasing),
+                label = "highlight",
+            )
+            LaunchedEffect(Unit) { target = 1f }
+            SideEffect { highlightProgress.floatValue = progress }
+        }
+    } else {
+        SideEffect { highlightProgress.floatValue = 0f }
+    }
+
+    var isDragging by remember { mutableStateOf(false) }
+    var dragStartIndex by remember { mutableIntStateOf(-1) }
+    var dragOffsetPx by remember { mutableFloatStateOf(0f) }
+
+    val isDark = containerColor.luminance() < 0.5f
+    val pillFill = if (isDark) Color.White.copy(alpha = 0.05f) else Color.Black.copy(alpha = 0.04f)
+    val borderColor = if (isDark) Color.White.copy(alpha = 0.16f) else Color.Black.copy(alpha = 0.10f)
+    val glowColor = Color(0xFFFF1F71)
+
+    Box(
+        modifier
+            .fillMaxWidth()
+            .background(containerColor)
+            .windowInsetsPadding(windowInsets),
+    ) {
+        BoxWithConstraints(Modifier.fillMaxWidth().height(64.dp)) {
+            val cellWidth = constraints.maxWidth.toFloat() / items.size
+
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .pointerInput(items, selectedIndex, cellWidth) {
+                        if (cellWidth <= 0f) return@pointerInput
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false)
+                            val startIndex = (down.position.x / cellWidth)
+                                .toInt().coerceIn(0, items.lastIndex)
+                            val startItem = items[startIndex]
+                            val canDrag = startItem.enabled && startIndex == selectedIndex
+                            val startBase = startIndex * cellWidth
+                            val maxBase = items.lastIndex * cellWidth
+                            val slop = viewConfiguration.touchSlop
+
+                            var dragging = false
+                            var currentOffset = 0f
+                            var released = false
+
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                if (!change.pressed) {
+                                    released = true
+                                    break
+                                }
+                                if (canDrag) {
+                                    val dx = change.position.x - down.position.x
+                                    if (!dragging && abs(dx) > slop) {
+                                        dragging = true
+                                        isDragging = true
+                                        dragStartIndex = startIndex
+                                        dragOffsetPx = 0f
+                                    }
+                                    if (dragging) {
+                                        // 阻尼 + 两端橡皮筋
+                                        val rawLeft = startBase + dx * 0.85f
+                                        val desiredLeft = when {
+                                            rawLeft < 0f -> rawLeft * 0.3f
+                                            rawLeft > maxBase -> maxBase + (rawLeft - maxBase) * 0.3f
+                                            else -> rawLeft
+                                        }
+                                        currentOffset = desiredLeft - startBase
+                                        dragOffsetPx = currentOffset
+                                        change.consume()
+                                    }
+                                }
+                            }
+
+                            if (dragging) {
+                                val target = ((startBase + currentOffset) / cellWidth)
+                                    .roundToInt().coerceIn(0, items.lastIndex)
+                                isDragging = false
+                                dragStartIndex = -1
+                                dragOffsetPx = 0f
+                                // 拖回原位不误切
+                                if (target != startIndex && items[target].enabled) {
+                                    currentOnItemClick(items[target])
+                                }
+                            } else if (released) {
+                                if (startItem.enabled) currentOnItemClick(startItem)
+                            }
+                        }
+                    },
+            ) {
+                // 胶囊、辉光、高光都在内容下层
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .drawBehind {
+                            val n = items.size
+                            val inset = 6.dp.toPx()
+                            val radius = 30.dp.toPx()
+                            val pillW = cellWidth - inset * 2
+                            val pillH = 56.dp.toPx()
+                            val pillTop = (size.height - pillH) / 2f
+                            val pillBottom = pillTop + pillH
+                            val hasPill = selectedIndex >= 0 || isDragging
+                            val pillLeft = (
+                                if (isDragging && dragStartIndex >= 0) {
+                                    dragStartIndex * cellWidth + dragOffsetPx
+                                } else {
+                                    animatedIndex * cellWidth
+                                }
+                                ) + inset
+
+                            // 15dp 阴影近似
+                            if (hasPill) {
+                                val shadow = 15.dp.toPx()
+                                for (k in 1..4) {
+                                    val e = shadow * k / 4f
+                                    drawRoundRect(
+                                        color = Color.Black.copy(alpha = 0.04f),
+                                        topLeft = Offset(pillLeft - e, pillTop - e),
+                                        size = Size(pillW + e * 2, pillH + e * 2),
+                                        cornerRadius = CornerRadius(radius + e, radius + e),
+                                    )
+                                }
+                            }
+
+                            // 上下粉色辉光，多层外扩近似 blur
+                            val inactiveW = 30.dp.toPx()
+                            val inactiveH = 10.dp.toPx()
+                            val activeW = pillW * 0.8f
+                            val activeH = pillH * 0.5f
+                            val inactiveCorner = 10.dp.toPx()
+
+                            for (i in 0 until n) {
+                                val effectiveIndex = if (isDragging && dragStartIndex >= 0) {
+                                    (dragStartIndex * cellWidth + dragOffsetPx) / cellWidth
+                                } else {
+                                    animatedIndex
+                                }
+                                val p = if (selectedIndex >= 0 || isDragging) {
+                                    (1f - abs(effectiveIndex - i)).coerceIn(0f, 1f)
+                                } else {
+                                    0f
+                                }
+                                val w = inactiveW + (activeW - inactiveW) * p
+                                val h = inactiveH + (activeH - inactiveH) * p
+                                val cr = inactiveCorner + (radius - inactiveCorner) * p
+                                val cx = (i + 0.5f) * cellWidth
+                                val topCy = pillTop + (pillH / 4f) * p
+                                val bottomCy = pillBottom - (pillH / 4f) * p
+
+                                for (ring in 0..2) {
+                                    val e = ring * 3.dp.toPx()
+                                    if (p <= 0.01f) continue
+                                    val alpha = 0.22f * p / (ring + 1)
+                                    drawRoundRect(
+                                        color = glowColor.copy(alpha = alpha),
+                                        topLeft = Offset(cx - w / 2f - e, topCy - h / 2f - e),
+                                        size = Size(w + e * 2, h + e * 2),
+                                        cornerRadius = CornerRadius(cr + e, cr + e),
+                                    )
+                                    drawRoundRect(
+                                        color = glowColor.copy(alpha = alpha),
+                                        topLeft = Offset(cx - w / 2f - e, bottomCy - h / 2f - e),
+                                        size = Size(w + e * 2, h + e * 2),
+                                        cornerRadius = CornerRadius(cr + e, cr + e),
+                                    )
+                                }
+                            }
+
+                            if (hasPill) {
+                                // 玻璃胶囊
+                                drawRoundRect(
+                                    color = pillFill,
+                                    topLeft = Offset(pillLeft, pillTop),
+                                    size = Size(pillW, pillH),
+                                    cornerRadius = CornerRadius(radius, radius),
+                                )
+
+                                // 上下 1dp 半透明边框线
+                                val lineInset = 18.dp.toPx()
+                                val stroke = 1.dp.toPx()
+                                drawLine(
+                                    borderColor,
+                                    Offset(pillLeft + lineInset, pillTop),
+                                    Offset(pillLeft + pillW - lineInset, pillTop),
+                                    stroke,
+                                )
+                                drawLine(
+                                    borderColor,
+                                    Offset(pillLeft + lineInset, pillBottom),
+                                    Offset(pillLeft + pillW - lineInset, pillBottom),
+                                    stroke,
+                                )
+
+                                // 斜切高光扫过
+                                val hp = highlightProgress.floatValue
+                                if (selectedIndex >= 0 && hp < 1f) {
+                                    val clip = Path().apply {
+                                        addRoundRect(
+                                            RoundRect(
+                                                Rect(pillLeft, pillTop, pillLeft + pillW, pillBottom),
+                                                CornerRadius(radius, radius),
+                                            )
+                                        )
+                                    }
+                                    clipPath(clip) {
+                                        val bandW = pillW * 0.35f
+                                        val skew = pillH // 45 度
+                                        val x = pillLeft - bandW + (pillW + bandW + skew) * hp
+                                        val band = Path().apply {
+                                            moveTo(x, pillTop)
+                                            lineTo(x + bandW, pillTop)
+                                            lineTo(x + bandW - skew, pillBottom)
+                                            lineTo(x - skew, pillBottom)
+                                            close()
+                                        }
+                                        drawPath(band, Color.White.copy(alpha = 0.18f))
+                                    }
+                                }
+                            }
+                        }
+                )
+
+                Row(Modifier.fillMaxSize()) {
+                    items.forEachIndexed { index, item ->
+                        val alpha = if (item.enabled) 1f else 0.38f
+                        val selectedProgress = if (selectedIndex >= 0) {
+                            (1f - abs(animatedIndex - index)).coerceIn(0f, 1f)
+                        } else {
+                            0f
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .padding(vertical = 4.dp)
+                                .then(item.modifier),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            CompositionLocalProvider(
+                                LocalContentColor provides contentColor.copy(alpha = alpha),
+                            ) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center,
+                                ) {
+                                    val badge = item.badge
+                                    if (badge != null) {
+                                        BadgedBox(badge = { badge() }) {
+                                            item.icon()
+                                        }
+                                    } else {
+                                        item.icon()
+                                    }
+
+                                    val label = item.label
+                                    if (label != null && (item.alwaysShowLabel || selectedProgress > 0.01f)) {
+                                        Spacer(Modifier.height(2.dp))
+                                        // 字距近似：收缩 padding + scaleX
+                                        val labelPad = 8.dp * (1f - 0.5f * selectedProgress)
+                                        Box(
+                                            Modifier
+                                                .padding(horizontal = labelPad)
+                                                .graphicsLayer {
+                                                    scaleX = 1f + 0.08f * selectedProgress
+                                                    scaleY = 1f
+                                                }
+                                        ) {
+                                            label()
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

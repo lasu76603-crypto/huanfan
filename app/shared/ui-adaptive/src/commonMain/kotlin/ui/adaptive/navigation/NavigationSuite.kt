@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
@@ -98,30 +97,22 @@ fun AniNavigationSuite(
 
     when (layoutType) {
         NavigationSuiteType.NavigationBar -> {
-            NavigationBar(
+            val clickHandlers = scope.itemList.map { item ->
+                withDoubleClick(onClick = item.onClick, item.onDoubleClick)
+            }
+            GlassNavigationBar(
+                items = scope.itemList,
+                onItemClick = { item ->
+                    clickHandlers.getOrNull(scope.itemList.indexOf(item))?.invoke()
+                },
+                containerColor = colors.navigationBarContainerColor,
+                contentColor = colors.navigationBarContentColor,
+                windowInsets = AniWindowInsets.forNavigationBar(),
                 modifier = modifier.appChromeFrostedGlass(
                     enabled = frostedGlassActive,
                     containerColor = colors.navigationBarContainerColor,
                 ),
-                containerColor = if (frostedGlassActive) Color.Transparent else colors.navigationBarContainerColor,
-                contentColor = colors.navigationBarContentColor,
-                windowInsets = AniWindowInsets.forNavigationBar(), // Ani added
-            ) {
-                scope.itemList.forEach { item ->
-                    NavigationBarItem(
-                        modifier = item.modifier,
-                        selected = item.selected,
-                        onClick = withDoubleClick(onClick = item.onClick, item.onDoubleClick),
-                        icon = { NavigationItemIcon(icon = item.icon, badge = item.badge) },
-                        enabled = item.enabled,
-                        label = item.label,
-                        alwaysShowLabel = item.alwaysShowLabel,
-                        colors = item.colors?.navigationBarItemColors
-                            ?: defaultItemColors.navigationBarItemColors,
-                        interactionSource = item.interactionSource,
-                    )
-                }
-            }
+            )
         }
 
         NavigationSuiteType.NavigationRail -> {
