@@ -30,6 +30,7 @@ import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.IntOffset
 import me.him188.ani.app.data.models.preference.DarkMode
 import me.him188.ani.app.data.models.preference.ThemeSettings
@@ -91,10 +92,51 @@ fun AniTheme(
     // 换来的是取用方不再按列表项各自生成.
     val darkOnSurface = if (isDark) colorScheme.onSurface else appColorScheme(isDark = true).onSurface
 
+    // 杂志排版风: 浅色纸感底 + 群青点缀; 深色与 OLED 纯黑保持生成配色.
+    val editorialColorScheme = if (isDark) {
+        colorScheme
+    } else {
+        colorScheme.copy(
+            surface = Color(0xFFF7F2E9),
+            background = Color(0xFFF7F2E9),
+            surfaceContainerLowest = Color(0xFFFDF9F2),
+            surfaceContainerLow = Color(0xFFFAF6EF),
+            surfaceContainer = Color(0xFFF7F2E9),
+            surfaceContainerHigh = Color(0xFFF1EBE1),
+            surfaceContainerHighest = Color(0xFFEBE4D9),
+            surfaceVariant = Color(0xFFF1EBE1),
+            primary = Color(0xFF2456C8),
+            onPrimary = Color.White,
+            primaryContainer = Color(0xFFDCE6FF),
+            onPrimaryContainer = Color(0xFF09245E),
+            secondary = Color(0xFF2456C8),
+            onSecondary = Color.White,
+            tertiary = Color(0xFF2456C8),
+            onTertiary = Color.White,
+            onSurface = Color(0xFF1B1A18),
+            onBackground = Color(0xFF1B1A18),
+            onSurfaceVariant = Color(0xFF55514A),
+            outline = Color(0xFF8C877E),
+            outlineVariant = Color(0xFFD3CDC2),
+            surfaceTint = Color(0xFF2456C8),
+        )
+    }
+    // 标题衬线: 在平台字体之后覆盖, 正文保持平台字体.
+    val platformTypography = MaterialTheme.typography.copyWithPlatformFontFamily(platformFontFamily)
+    val editorialTypography = platformTypography.copy(
+        displayLarge = platformTypography.displayLarge.copy(fontFamily = FontFamily.Serif),
+        displayMedium = platformTypography.displayMedium.copy(fontFamily = FontFamily.Serif),
+        displaySmall = platformTypography.displaySmall.copy(fontFamily = FontFamily.Serif),
+        headlineLarge = platformTypography.headlineLarge.copy(fontFamily = FontFamily.Serif),
+        headlineMedium = platformTypography.headlineMedium.copy(fontFamily = FontFamily.Serif),
+        headlineSmall = platformTypography.headlineSmall.copy(fontFamily = FontFamily.Serif),
+        titleLarge = platformTypography.titleLarge.copy(fontFamily = FontFamily.Serif),
+        titleMedium = platformTypography.titleMedium.copy(fontFamily = FontFamily.Serif),
+    )
     CompositionLocalProvider(LocalDarkOnSurface provides darkOnSurface) {
         MaterialTheme(
-            colorScheme = colorScheme,
-            typography = MaterialTheme.typography.copyWithPlatformFontFamily(platformFontFamily),
+            colorScheme = editorialColorScheme,
+            typography = editorialTypography,
             content = content,
         )
     }

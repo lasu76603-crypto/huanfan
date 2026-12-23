@@ -629,7 +629,7 @@
     <string name="settings_update_popup_download_complete">下載完成</string>
 
     <!-- ExplorationScreen -->
-    <string name="exploration_title">探索</string>
+    <string name="exploration_title">热门番组</string>
     <string name="exploration_settings">設置</string>
     <string name="exploration_search">搜索</string>
     <string name="exploration_search_placeholder">關鍵詞/番劇ID/URL</string>

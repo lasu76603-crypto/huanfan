@@ -47,6 +47,10 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -111,14 +115,23 @@ internal fun GlassNavigationBar(
     var dragOffsetPx by remember { mutableFloatStateOf(0f) }
 
     val isDark = containerColor.luminance() < 0.5f
-    val pillFill = if (isDark) Color(0xFFFF7FAE).copy(alpha = 0.14f) else Color(0xFFFF1F71).copy(alpha = 0.10f)
-    val borderColor = if (isDark) Color.White.copy(alpha = 0.16f) else Color.Black.copy(alpha = 0.10f)
-    val glowColor = Color(0xFFFF1F71)
+    // 杂志风: 群青浅底胶囊 + 细线描边, 无辉光.
+    val pillFill = if (isDark) Color(0xFF2456C8).copy(alpha = 0.30f) else Color(0xFFE4EBFF)
+    val borderColor = if (isDark) Color(0xFF2456C8).copy(alpha = 0.78f) else Color(0xFF2456C8).copy(alpha = 0.42f)
+    val glowColor = Color.Transparent
 
     Box(
         modifier
             .fillMaxWidth()
             .background(containerColor)
+            .drawBehind {
+                drawLine(
+                    color = if (isDark) Color.White.copy(alpha = 0.16f) else Color(0xFFB8B1A6).copy(alpha = 0.72f),
+                    start = Offset(0f, 0f),
+                    end = Offset(size.width, 0f),
+                    strokeWidth = 1.dp.toPx(),
+                )
+            }
             .windowInsetsPadding(windowInsets),
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth().height(64.dp)) {
@@ -212,20 +225,6 @@ internal fun GlassNavigationBar(
                                 }
                                 ) + inset
 
-                            // 15dp 阴影近似
-                            if (hasPill) {
-                                val shadow = 15.dp.toPx()
-                                for (k in 1..4) {
-                                    val e = shadow * k / 4f
-                                    drawRoundRect(
-                                        color = Color.Black.copy(alpha = 0.04f),
-                                        topLeft = Offset(pillLeft - e, pillTop - e),
-                                        size = Size(pillW + e * 2, pillH + e * 2),
-                                        cornerRadius = CornerRadius(radius + e, radius + e),
-                                    )
-                                }
-                            }
-
                             // 上下贴边渐变光晕: 贴胶囊边缘最亮, 向外衰减到透明
                             if (hasPill) {
                                 val glowW = pillW * 0.8f
@@ -310,7 +309,7 @@ internal fun GlassNavigationBar(
                                             lineTo(x - skew, pillBottom)
                                             close()
                                         }
-                                        drawPath(band, Color.White.copy(alpha = 0.18f))
+                                        drawPath(band, Color.White.copy(alpha = 0.10f))
                                     }
                                 }
                             }
@@ -390,7 +389,14 @@ internal fun GlassNavigationBar(
                                             CompositionLocalProvider(
                                                 LocalContentColor provides textColor.copy(alpha = alpha),
                                             ) {
-                                                label()
+                                                ProvideTextStyle(
+                                                    MaterialTheme.typography.labelMedium.copy(
+                                                        fontFamily = FontFamily.Serif,
+                                                        fontWeight = if (item.selected) FontWeight.Bold else FontWeight.Normal,
+                                                    ),
+                                                ) {
+                                                    label()
+                                                }
                                             }
                                         }
                                     }

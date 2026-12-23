@@ -9,12 +9,18 @@
 
 package me.him188.ani.app.ui.adaptive
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -35,28 +41,34 @@ fun NavTitleHeader(
     trailingActions: @Composable () -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(),
 ) {
-    Row(modifier.fillMaxWidth().padding(contentPadding)) {
-        Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-            ProvideTextStyleContentColor(
-                MaterialTheme.typography.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-                MaterialTheme.colorScheme.onSurface,
-            ) {
-                title()
+    Column(modifier.fillMaxWidth().padding(contentPadding)) {
+        Row(Modifier.fillMaxWidth()) {
+            Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                // 群青小方块 + 衬线分区标题
+                Box(Modifier.size(6.dp).background(MaterialTheme.colorScheme.primary))
+                Spacer(Modifier.width(10.dp))
+                ProvideTextStyleContentColor(
+                    MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+                    MaterialTheme.colorScheme.onSurface,
+                ) {
+                    title()
+                }
+            }
+
+            Row {
+                ProvideContentColor(MaterialTheme.colorScheme.onSurface) {
+                    navigationIcon()
+                }
+            }
+
+            Spacer(Modifier.weight(1f))
+
+            Row {
+                ProvideContentColor(MaterialTheme.colorScheme.onSurface) {
+                    trailingActions()
+                }
             }
         }
-
-        Row {
-            ProvideContentColor(MaterialTheme.colorScheme.onSurface) {
-                navigationIcon()
-            }
-        }
-
-        Spacer(Modifier.weight(1f))
-
-        Row {
-            ProvideContentColor(MaterialTheme.colorScheme.onSurface) {
-                trailingActions()
-            }
-        }
+        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
     }
 }

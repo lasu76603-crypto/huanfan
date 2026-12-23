@@ -10,9 +10,11 @@
 package me.him188.ani.app.navigation
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.DownloadDone
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.TravelExplore
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.DownloadDone
+import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
@@ -21,7 +23,6 @@ import kotlinx.serialization.Serializable
 import me.him188.ani.app.ui.lang.Lang
 import me.him188.ani.app.ui.lang.main_screen_page_cache_management
 import me.him188.ani.app.ui.lang.main_screen_page_collection
-import me.him188.ani.app.ui.lang.main_screen_page_exploration
 import org.jetbrains.compose.resources.stringResource
 
 @Serializable
@@ -228,13 +229,17 @@ data class SubjectDetailPlaceholder(
 @Serializable
 enum class MainScreenPage {
     Exploration,
+    Schedule,
     Collection,
+    Profile,
+
+    // 离线下载由「我的」页进入, 不占底部导航位.
     CacheManagement,
     ;
 
     companion object {
         @Stable
-        val visibleEntries get() = entries
+        val visibleEntries get() = listOf(Exploration, Schedule, Collection, Profile)
     }
 }
 
@@ -275,15 +280,19 @@ enum class SettingsTab {
 
 @Stable
 fun MainScreenPage.getIcon() = when (this) {
-    MainScreenPage.Exploration -> Icons.Rounded.TravelExplore
-    MainScreenPage.Collection -> Icons.Rounded.Star
-    MainScreenPage.CacheManagement -> Icons.Rounded.DownloadDone
+    MainScreenPage.Exploration -> Icons.Outlined.Home
+    MainScreenPage.Schedule -> Icons.Outlined.CalendarMonth
+    MainScreenPage.Collection -> Icons.Outlined.Favorite
+    MainScreenPage.Profile -> Icons.Outlined.Person
+    MainScreenPage.CacheManagement -> Icons.Outlined.DownloadDone
 }
 
 @Stable
 @Composable
 fun MainScreenPage.getText(): String = when (this) {
-    MainScreenPage.Exploration -> stringResource(Lang.main_screen_page_exploration)
+    MainScreenPage.Exploration -> "推荐"
+    MainScreenPage.Schedule -> "时间表"
     MainScreenPage.Collection -> stringResource(Lang.main_screen_page_collection)
+    MainScreenPage.Profile -> "我的"
     MainScreenPage.CacheManagement -> stringResource(Lang.main_screen_page_cache_management)
 }

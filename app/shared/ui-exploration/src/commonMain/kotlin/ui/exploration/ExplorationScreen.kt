@@ -31,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -186,6 +187,10 @@ fun ExplorationScreen(
                 Modifier.fillMaxWidth(),
                 actions = {
                     actions()
+                    val topBarNavigator = LocalNavigator.current
+                    IconButton(onClick = { topBarNavigator.navigatePlaybackHistory() }) {
+                        Icon(Icons.Outlined.History, contentDescription = "历史记录")
+                    }
                     if (selfInfo.isSessionValid == false // #1269 游客模式下无法打开设置界面
                         || currentWindowAdaptiveInfo1().windowSizeClass.isWidthAtLeastMedium
                     ) {

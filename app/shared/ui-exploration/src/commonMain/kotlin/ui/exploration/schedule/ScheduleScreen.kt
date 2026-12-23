@@ -34,6 +34,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.material3.ListItemColors
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -239,9 +240,14 @@ fun ScheduleScreenContent(
             ScrollableTabRow(
                 selectedTabIndex = state.pagerState.currentPage,
                 containerColor = colors.tabRowContainerColor,
+                divider = {
+                    HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                },
                 indicator = { tabPositions ->
                     TabRowDefaults.SecondaryIndicator(
                         Modifier.pagerTabIndicatorOffset(state.pagerState, tabPositions),
+                        height = 2.dp,
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 },
             ) {

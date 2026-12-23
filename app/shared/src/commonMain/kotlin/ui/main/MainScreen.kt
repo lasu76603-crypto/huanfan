@@ -46,6 +46,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -54,6 +56,7 @@ import kotlinx.coroutines.launch
 import me.him188.ani.app.navigation.LocalNavigator
 import me.him188.ani.app.navigation.MainScreenPage
 import me.him188.ani.app.navigation.SettingsTab
+import me.him188.ani.app.navigation.SubjectDetailPlaceholder
 import me.him188.ani.app.navigation.getIcon
 import me.him188.ani.app.navigation.getText
 import me.him188.ani.app.platform.LocalContext
@@ -66,6 +69,8 @@ import me.him188.ani.app.ui.download.DownloadManagementScreen
 import me.him188.ani.app.ui.download.DownloadManagementViewModel
 import me.him188.ani.app.ui.download.createDownloadManagementViewModel
 import me.him188.ani.app.ui.exploration.ExplorationScreen
+import me.him188.ani.app.ui.exploration.schedule.ScheduleScreen
+import me.him188.ani.app.ui.exploration.schedule.ScheduleViewModel
 import me.him188.ani.app.ui.foundation.LocalPlatform
 import me.him188.ani.app.ui.foundation.animation.LocalAniMotionScheme
 import me.him188.ani.app.ui.foundation.ifThen
@@ -287,11 +292,21 @@ private fun MainScreenNavigationLayout(
                                     MainScreenPage.CacheManagement -> {
                                         // downloadManagementViewModel.lazyGridState.animateScrollToItem(0)
                                     }
+
+                                    MainScreenPage.Schedule,
+                                    MainScreenPage.Profile -> {
+                                    }
                                 }
                             }
                         },
                         icon = { Icon(entry.getIcon(), null) },
-                        label = { Text(text = entry.getText()) },
+                        label = {
+                            Text(
+                                text = entry.getText(),
+                                fontFamily = FontFamily.Serif,
+                                fontWeight = if (page == entry) FontWeight.Bold else FontWeight.Normal,
+                            )
+                        },
                     )
                 }
             }
@@ -331,6 +346,42 @@ private fun MainScreenNavigationLayout(
                             onSearch = onNavigateToSearch,
                             onClickSettings = { navigator.navigateSettings() },
                             onClickLogin = onLogin,
+                            modifier = Modifier.fillMaxSize(),
+                            windowInsets = pageWindowInsets,
+                        )
+                    }
+
+                    MainScreenPage.Schedule -> {
+                        val scheduleViewModel = viewModel { ScheduleViewModel() }
+                        val presentation by scheduleViewModel.presentationFlow.collectAsStateWithLifecycle()
+                        ScheduleScreen(
+                            presentation,
+                            onRetry = { scheduleViewModel.refresh() },
+                            onClickItem = {
+                                navigator.navigateSubjectDetails(
+                                    it.subjectId,
+                                    placeholder = SubjectDetailPlaceholder(
+                                        id = it.subjectId,
+                                        name = it.subjectOriginalTitle,
+                                        nameCN = it.subjectTitle,
+                                        coverUrl = it.imageUrl,
+                                    ),
+                                )
+                            },
+                            Modifier.fillMaxSize(),
+                            windowInsets = pageWindowInsets,
+                            navigationIcon = { },
+                            state = scheduleViewModel.pageState,
+                        )
+                    }
+
+                    MainScreenPage.Profile -> {
+                        MyPage(
+                            watchedAnimeCount = userCollectionsViewModel.state.collectionCounts?.done ?: 0,
+                            watchedEpisodeCount = 0,
+                            onNavigateToPlaybackHistory = { navigator.navigatePlaybackHistory() },
+                            onNavigateToPage = onNavigateToPage,
+                            onNavigateToSettings = onNavigateToSettings,
                             modifier = Modifier.fillMaxSize(),
                             windowInsets = pageWindowInsets,
                         )
