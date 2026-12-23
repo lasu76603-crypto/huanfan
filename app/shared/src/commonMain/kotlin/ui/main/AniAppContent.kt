@@ -174,13 +174,6 @@ fun AniAppContent(aniNavigator: AniNavigator) {
                     Modifier.fillMaxSize(),
                     onOpenPlayFlowDebugWindow = { playFlowDebugWindowVisible = true },
                 )
-                BangumiSessionExpiredPromptHost(
-                    viewModel = aniAppViewModel,
-                    enabled = appState.initialNavRoute is NavRoutes.Main,
-                    onLogin = {
-                        aniNavigator.navigateBangumiAuthorize()
-                    },
-                )
                 WatchTogetherOverlayHost(
                     viewModel = watchTogetherViewModel,
                     aniNavigator = aniNavigator,

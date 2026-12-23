@@ -111,7 +111,7 @@ internal fun GlassNavigationBar(
     var dragOffsetPx by remember { mutableFloatStateOf(0f) }
 
     val isDark = containerColor.luminance() < 0.5f
-    val pillFill = if (isDark) Color.White.copy(alpha = 0.05f) else Color.Black.copy(alpha = 0.04f)
+    val pillFill = if (isDark) Color(0xFFFF7FAE).copy(alpha = 0.14f) else Color(0xFFFF1F71).copy(alpha = 0.10f)
     val borderColor = if (isDark) Color.White.copy(alpha = 0.16f) else Color.Black.copy(alpha = 0.10f)
     val glowColor = Color(0xFFFF1F71)
 
@@ -197,10 +197,10 @@ internal fun GlassNavigationBar(
                         .fillMaxSize()
                         .drawBehind {
                             val n = items.size
-                            val inset = 6.dp.toPx()
-                            val radius = 30.dp.toPx()
+                            val inset = 10.dp.toPx()
+                            val radius = 22.dp.toPx()
                             val pillW = cellWidth - inset * 2
-                            val pillH = 56.dp.toPx()
+                            val pillH = 48.dp.toPx()
                             val pillTop = (size.height - pillH) / 2f
                             val pillBottom = pillTop + pillH
                             val hasPill = selectedIndex >= 0 || isDragging
@@ -237,7 +237,7 @@ internal fun GlassNavigationBar(
                                     brush = Brush.verticalGradient(
                                         colors = listOf(
                                             glowColor.copy(alpha = 0f),
-                                            glowColor.copy(alpha = 0.45f),
+                                            glowColor.copy(alpha = 0.18f),
                                         ),
                                         startY = topGlowTop,
                                         endY = topGlowBottom,
@@ -251,7 +251,7 @@ internal fun GlassNavigationBar(
                                 drawRoundRect(
                                     brush = Brush.verticalGradient(
                                         colors = listOf(
-                                            glowColor.copy(alpha = 0.45f),
+                                            glowColor.copy(alpha = 0.18f),
                                             glowColor.copy(alpha = 0f),
                                         ),
                                         startY = bottomGlowTop,

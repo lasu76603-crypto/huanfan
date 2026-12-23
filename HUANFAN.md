@@ -1,12 +1,12 @@
-# HuanFan
+# Animeko X
 
-HuanFan is a personal fork of [Animeko](https://github.com/open-ani/animeko)
+Animeko X is a personal fork of [Animeko](https://github.com/open-ani/animeko)
 (AGPL-3.0), based on upstream main `9f09`. All upstream copyright and license
 notices are retained; see LICENSE.
 
 Changes in this fork:
 
-- App name HuanFan, custom icon, package `com.mobius.huanfan`, version 2.0.1.
+- App name Animeko X, custom icon, package `com.mobius.huanfan`, version 2.0.1.
 - No built-in media sources: the two default source subscriptions and the
   default-enabled BT sources (MikanCN, dmhy) are removed, and the Mikan /
   MikanCN source factories are not registered. Users add their own authorized

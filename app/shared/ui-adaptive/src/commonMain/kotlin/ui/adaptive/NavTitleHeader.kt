@@ -38,7 +38,7 @@ fun NavTitleHeader(
     Row(modifier.fillMaxWidth().padding(contentPadding)) {
         Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             ProvideTextStyleContentColor(
-                MaterialTheme.typography.headlineSmall,
+                MaterialTheme.typography.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
                 MaterialTheme.colorScheme.onSurface,
             ) {
                 title()

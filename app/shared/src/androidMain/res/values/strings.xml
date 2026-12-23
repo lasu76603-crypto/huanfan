@@ -8,7 +8,7 @@
   -->
 
 <resources>
-    <string name="app_name">HuanFan</string>
+    <string name="app_name">Animeko X</string>
     <string name="app_package" translatable="false">com.mobius.huanfan</string>
     <string name="service_torrent_engine_description">Animeko BT engine foreground service</string>
     <string name="app_service_title_text_idle">No download tasks</string>

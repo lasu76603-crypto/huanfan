@@ -606,7 +606,7 @@ private fun EpisodeScreenSidebar(
     modifier: Modifier = Modifier,
     windowInsets: WindowInsets = ScaffoldDefaults.contentWindowInsets,
 ) {
-    val pagerState = rememberPagerState(initialPage = 0) { 2 }
+    val pagerState = rememberPagerState(initialPage = 0) { 1 }
     val scope = rememberCoroutineScope()
 
     Column(
@@ -767,22 +767,6 @@ private fun TabRow(
             onClick = { scope.launch { pagerState.animateScrollToPage(0) } },
             modifier = Modifier.height(44.dp),
             text = { Text(detailsText, softWrap = false) },
-            selectedContentColor = MaterialTheme.colorScheme.primary,
-            unselectedContentColor = MaterialTheme.colorScheme.onSurface,
-        )
-        Tab(
-            selected = pagerState.currentPage == 1,
-            onClick = { scope.launch { pagerState.animateScrollToPage(1) } },
-            modifier = Modifier.height(44.dp),
-            text = {
-                val count = commentCount()
-                val text = if (count == null) {
-                    stringResource(Lang.episode_comments)
-                } else {
-                    stringResource(Lang.episode_comments_with_count, count)
-                }
-                Text(text, softWrap = false)
-            },
             selectedContentColor = MaterialTheme.colorScheme.primary,
             unselectedContentColor = MaterialTheme.colorScheme.onSurface,
         )
@@ -995,7 +979,7 @@ fun EpisodeScreenContentPhoneScaffold(
     headlineContent: @Composable () -> Unit = {},
     tabRowContent: @Composable () -> Unit = {},
 ) {
-    val pagerState = rememberPagerState(initialPage = 0) { 2 }
+    val pagerState = rememberPagerState(initialPage = 0) { 1 }
     val scope = rememberCoroutineScope()
 
     Column(modifier.fillMaxSize()) {

@@ -44,7 +44,9 @@ fun interface GetSubjectRecommendationUseCase : UseCase {
 
 class GetSubjectRecommendationUseCaseImpl(private val service: SubjectService) : GetSubjectRecommendationUseCase {
     override suspend fun invoke(subjectId: Int): List<SubjectRecommendation> {
-        return service.getSubjectRecommendations(subjectId, 15).map {
+        return service.getSubjectRecommendations(subjectId, 15)
+            .filterNot { it.desc2.trim() == "广告" || it.uri != null }
+            .map {
             SubjectRecommendation(
                 subjectId = it.subjectId,
                 name = it.subjectName,

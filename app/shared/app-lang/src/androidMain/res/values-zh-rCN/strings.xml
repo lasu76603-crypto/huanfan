@@ -205,9 +205,9 @@
     <string name="settings_about_feedback">反馈建议</string>
     <string name="settings_about_source_code">源代码</string>
     <string name="settings_about_chat_groups">交流群</string>
-    <string name="settings_about_icon_description">HuanFan Icon</string>
-    <string name="settings_about_app_name">HuanFan</string>
-    <string name="settings_about_app_description">HuanFan，基于开源项目 Animeko 修改的衍生版本（AGPL-3.0）</string>
+    <string name="settings_about_icon_description">Animeko X Icon</string>
+    <string name="settings_about_app_name">Animeko X</string>
+    <string name="settings_about_app_description">Animeko X，基于开源项目 Animeko 修改的衍生版本（AGPL-3.0）</string>
     <string name="settings_about_build_info">构建信息</string>
     <string name="settings_build_info_branch">分支</string>
     <string name="settings_build_info_commit">Commit</string>

@@ -132,23 +132,7 @@ fun FollowedSubjectsLazyRow(
             }
 
             items.isFinishedAndEmpty -> {
-                item {
-                    val followedHintText = stringResource(
-                        Lang.exploration_followed_collect_as_to_show_here,
-                        stringResource(Lang.subject_collection_doing),
-                    )
-                    Box(Modifier.minimumHairlineSize()) {
-                        LoadErrorCardLayout(
-                            LoadErrorCardRole.Unimportant,
-                            content = {
-                                ListItem(
-                                    headlineContent = { Text(followedHintText) },
-                                    colors = listItemColors,
-                                )
-                            },
-                        )
-                    }
-                }
+                // Animeko X: empty state stays blank, no explanatory text
             }
         }
         items(

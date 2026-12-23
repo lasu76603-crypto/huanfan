@@ -110,9 +110,7 @@ fun SelfAvatar(
         }
     } else {
         if (state.isSessionValid == false || state.selfInfo == null) {
-            TextButton(onClick ?: {}, modifier = modifier) {
-                Text(signInText)
-            }
+            // Animeko X: no account entry; render nothing when signed out
         } else {
             val showUnreadDot = LocalSelfAvatarUnreadDot.current
             val unreadDotColor = BadgeDefaults.containerColor
