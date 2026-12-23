@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
 import me.him188.ani.app.data.repository.Repository
 import me.him188.ani.app.domain.mediasource.subscription.MediaSourceSubscription
-import me.him188.ani.utils.platform.Uuid
 
 class MediaSourceSubscriptionRepository(
     private val dataStore: DataStore<MediaSourceSubscriptionsSaveData>,
@@ -78,16 +77,7 @@ data class MediaSourceSubscriptionsSaveData(
         private const val CURRENT_VERSION = 1
 
         val Default = MediaSourceSubscriptionsSaveData(
-            listOf(
-                MediaSourceSubscription(
-                    subscriptionId = Uuid.randomString(),
-                    url = "https://sub.creamycake.org/v1/bt1.json",
-                ),
-                MediaSourceSubscription(
-                    subscriptionId = Uuid.randomString(),
-                    url = "https://sub.creamycake.org/v1/css1.json",
-                ),
-            ),
+            emptyList(),
             version = CURRENT_VERSION,
         )
     }

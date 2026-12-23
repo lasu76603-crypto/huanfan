@@ -15,10 +15,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
 import me.him188.ani.app.data.repository.Repository
 import me.him188.ani.app.domain.mediasource.instance.MediaSourceSave
-import me.him188.ani.datasources.api.source.FactoryId
 import me.him188.ani.datasources.api.source.MediaSourceConfig
-import me.him188.ani.datasources.mikan.MikanCNMediaSource
-import me.him188.ani.utils.platform.Uuid
 import me.him188.ani.utils.platform.collections.partiallyReorderBy
 
 sealed class MediaSourceInstanceRepository : Repository() {
@@ -58,30 +55,7 @@ data class MediaSourceSaves(
 ) {
     companion object {
         val Empty = MediaSourceSaves(emptyList())
-        val Default: MediaSourceSaves by lazy {
-            fun createSave(
-                sourceId: String,
-                factoryId: FactoryId,
-                isEnabled: Boolean
-            ) = MediaSourceSave(
-                instanceId = Uuid.randomString(),
-                mediaSourceId = sourceId,
-                factoryId = factoryId,
-                isEnabled = isEnabled,
-                config = MediaSourceConfig.Default,
-            )
-
-            val enabledBtSources: List<String> =
-                listOf(MikanCNMediaSource.ID, "dmhy")
-            val disabledBtSources: List<String> = listOf()
-
-            MediaSourceSaves(
-                buildList {
-                    enabledBtSources.forEach { add(createSave(it, FactoryId(it), isEnabled = true)) }
-                    disabledBtSources.forEach { add(createSave(it, FactoryId(it), isEnabled = false)) }
-                },
-            )
-        }
+        val Default: MediaSourceSaves = Empty
     }
 }
 

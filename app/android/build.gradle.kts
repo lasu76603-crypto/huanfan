@@ -37,7 +37,7 @@ android {
     namespace = "me.him188.ani.android"
     compileSdk { useAniCompileSdk(project) }
     defaultConfig {
-        applicationId = "me.him188.ani"
+        applicationId = "com.mobius.huanfan"
         minSdk = getIntProperty("android.min.sdk")
         targetSdk = getIntProperty("android.compile.sdk")
         versionCode = getIntProperty("android.version.code")

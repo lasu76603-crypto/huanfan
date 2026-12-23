@@ -240,6 +240,13 @@ fun modifyColorSchemeForBlackBackground(
 
             surfaceVariant = Color.Black,
             onSurfaceVariant = Color.White,
+            surfaceContainerLowest = Color.Black,
+            surfaceContainerLow = Color.Black,
+            surfaceContainer = Color.Black,
+            surfaceContainerHigh = Color.Black,
+            surfaceContainerHighest = Color.Black,
+            surfaceDim = Color.Black,
+            surfaceBright = Color.Black,
         )
     } else colorScheme
 }

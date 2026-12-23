@@ -205,9 +205,9 @@
     <string name="settings_about_feedback">反馈建议</string>
     <string name="settings_about_source_code">源代码</string>
     <string name="settings_about_chat_groups">交流群</string>
-    <string name="settings_about_icon_description">Animeko Icon</string>
-    <string name="settings_about_app_name">Animeko</string>
-    <string name="settings_about_app_description">集找番、追番、看番的一站式弹幕追番平台</string>
+    <string name="settings_about_icon_description">HuanFan Icon</string>
+    <string name="settings_about_app_name">HuanFan</string>
+    <string name="settings_about_app_description">HuanFan，基于开源项目 Animeko 修改的衍生版本（AGPL-3.0）</string>
     <string name="settings_about_build_info">构建信息</string>
     <string name="settings_build_info_branch">分支</string>
     <string name="settings_build_info_commit">Commit</string>
@@ -712,8 +712,8 @@
     <string name="settings_theme_title">主题</string>
     <string name="settings_theme_dynamic_colors">动态色彩</string>
     <string name="settings_theme_dynamic_colors_description">使用系统强调色</string>
-    <string name="settings_theme_high_contrast">高对比度深色主题</string>
-    <string name="settings_theme_high_contrast_description">深色模式使用纯黑背景，在 AMOLED 屏幕使用纯黑背景可以省电</string>
+    <string name="settings_theme_high_contrast">OLED 纯黑</string>
+    <string name="settings_theme_high_contrast_description">深色模式纯黑背景</string>
     <string name="settings_theme_always_dark_episode">播放页始终使用深色主题</string>
     <string name="settings_theme_always_dark_episode_description">提供更加沉浸的播放体验</string>
     <string name="settings_theme_dynamic_subject">条目详情页使用动态主题</string>

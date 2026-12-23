@@ -205,9 +205,9 @@
     <string name="settings_about_feedback">Feedback &amp; suggestions</string>
     <string name="settings_about_source_code">Source code</string>
     <string name="settings_about_chat_groups">Chat groups</string>
-    <string name="settings_about_icon_description">Animeko Icon</string>
-    <string name="settings_about_app_name">Animeko</string>
-    <string name="settings_about_app_description">A one-stop platform for searching, following, and watching anime with bullet comments</string>
+    <string name="settings_about_icon_description">HuanFan Icon</string>
+    <string name="settings_about_app_name">HuanFan</string>
+    <string name="settings_about_app_description">HuanFan, derived from the open-source Animeko project (AGPL-3.0)</string>
     <string name="settings_about_build_info">Build info</string>
     <string name="settings_build_info_branch">Branch</string>
     <string name="settings_build_info_commit">Commit</string>
@@ -672,8 +672,8 @@
     <string name="settings_theme_title">Theme</string>
     <string name="settings_theme_dynamic_colors">Dynamic Colors</string>
     <string name="settings_theme_dynamic_colors_description">Use system accent color</string>
-    <string name="settings_theme_high_contrast">High Contrast Dark Theme</string>
-    <string name="settings_theme_high_contrast_description">Dark mode uses pure black background, which can save power on AMOLED screens</string>
+    <string name="settings_theme_high_contrast">OLED Pure Black</string>
+    <string name="settings_theme_high_contrast_description">Pure black background in dark mode</string>
     <string name="settings_theme_always_dark_episode">Always Use Dark Theme in Playback Page</string>
     <string name="settings_theme_always_dark_episode_description">Provides a more immersive playback experience</string>
     <string name="settings_theme_dynamic_subject">Use Dynamic Theme in Item Detail Page</string>

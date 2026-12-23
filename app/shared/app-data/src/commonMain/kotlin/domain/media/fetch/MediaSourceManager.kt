@@ -248,8 +248,6 @@ class MediaSourceManagerImpl(
     )
     private val factories: List<MediaSourceFactory> = buildSet {
         addAll(ServiceLoader.loadServices(MediaSourceFactory::class))
-        add(MikanMediaSource.Factory()) // Kotlin bug, MPP 加载不了 resources
-        add(MikanCNMediaSource.Factory())
         add(RssMediaSource.Factory())
         add(JellyfinMediaSource.Factory())
         add(EmbyMediaSource.Factory())
