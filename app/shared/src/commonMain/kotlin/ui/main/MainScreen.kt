@@ -441,6 +441,6 @@ internal fun BottomNotifierStack(
 }
 
 @Composable
-private fun UpdateNotifierEntry() {
+private fun BoxScope.UpdateNotifierEntry() {
     UpdateNotifier(viewModel = viewModel { AppUpdateViewModel() })
 }
