@@ -96,9 +96,14 @@ internal expect val currentAniBuildConfigImpl: AniBuildConfig
 inline val currentAniBuildConfig: AniBuildConfig get() = currentAniBuildConfigImpl
 
 /**
+ * 上游基线版本，用于服务端兼容判定；显示版本以 versionName 为准。
+ */
+const val UPSTREAM_BASELINE_VERSION = "4.9.0-dev"
+
+/**
  * 满足各个数据源建议格式的 User-Agent, 所有 HTTP 请求都应该带此 UA.
  */
 fun getAniUserAgent(
-    version: String = currentAniBuildConfig.versionName,
+    version: String = UPSTREAM_BASELINE_VERSION,
     platform: String = currentPlatform().toString(),
 ): String = "open-ani/ani/$version ($platform) (https://github.com/open-ani/ani)"

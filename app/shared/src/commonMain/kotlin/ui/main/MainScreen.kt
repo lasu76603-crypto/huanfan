@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.asPaddingValues
@@ -22,9 +21,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CornerSize
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
@@ -33,7 +30,6 @@ import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
@@ -47,21 +43,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.platform.LocalClipboard
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.launch
-import me.him188.ani.app.domain.foundation.VersionExpiryService
 import me.him188.ani.app.navigation.LocalNavigator
 import me.him188.ani.app.navigation.MainScreenPage
 import me.him188.ani.app.navigation.SettingsTab
@@ -89,9 +78,7 @@ import me.him188.ani.app.ui.foundation.layout.desktopTitleBarPadding
 import me.him188.ani.app.ui.foundation.layout.isHeightAtLeastMedium
 import me.him188.ani.app.ui.foundation.layout.isTopRight
 import me.him188.ani.app.ui.foundation.layout.setRequestFullScreen
-import me.him188.ani.app.ui.foundation.rememberAsyncHandler
 import me.him188.ani.app.ui.foundation.session.LocalSelfAvatarUnreadDot
-import me.him188.ani.app.ui.foundation.setClipEntryText
 import me.him188.ani.app.ui.foundation.theme.AniThemeDefaults
 import me.him188.ani.app.ui.foundation.theme.LocalAppChromeHazeState
 import me.him188.ani.app.ui.foundation.theme.LocalAppChromeOverlayInsets
@@ -100,13 +87,6 @@ import me.him188.ani.app.ui.foundation.widgets.showLoadError
 import me.him188.ani.app.ui.lang.Lang
 import me.him188.ani.app.ui.lang.exploration_search
 import me.him188.ani.app.ui.lang.settings
-import me.him188.ani.app.ui.lang.settings_update_version_expired_copied_to_clipboard
-import me.him188.ani.app.ui.lang.settings_update_version_expired_export_settings
-import me.him188.ani.app.ui.lang.settings_update_version_expired_import_settings_hint
-import me.him188.ani.app.ui.lang.settings_update_version_expired_message
-import me.him188.ani.app.ui.lang.settings_update_version_expired_message_with_latest
-import me.him188.ani.app.ui.lang.settings_update_version_expired_title
-import me.him188.ani.app.ui.settings.SettingsViewModel
 import me.him188.ani.app.ui.settings.account.ProfilePopup
 import me.him188.ani.app.ui.settings.account.ProfileViewModel
 import me.him188.ani.app.ui.subject.collection.CollectionPage
@@ -115,9 +95,7 @@ import me.him188.ani.app.ui.update.AppUpdateViewModel
 import me.him188.ani.app.ui.update.UpdateNotifier
 import me.him188.ani.app.ui.user.SelfInfoUiState
 import me.him188.ani.utils.platform.isAndroid
-import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
-import org.koin.mp.KoinPlatform
 
 
 @Composable
@@ -433,18 +411,13 @@ private fun TabContent(
             BottomNotifierStack(
                 Modifier.matchParentSize()
                     .padding(LocalAppChromeOverlayInsets.current.asPaddingValues()),
-                top = { UpdateNotifierWithVersionExpiryCheck() },
+                top = { UpdateNotifierEntry() },
                 bottom = {
-                    // 版本过期锁定页展示时不检查 Bangumi 收藏冲突, 也不在其上叠加可跳转的提示.
-                    val versionExpiryService = remember { KoinPlatform.getKoin().get<VersionExpiryService>() }
-                    val versionExpired by versionExpiryService.state.collectAsStateWithLifecycle(null)
-                    if (versionExpired == null) {
-                        val navigator = LocalNavigator.current
-                        BangumiConflictNotifier(
-                            selfInfo = selfInfo,
-                            onNavigateToMerge = { navigator.navigateBangumiMerge() },
-                        )
-                    }
+                    val navigator = LocalNavigator.current
+                    BangumiConflictNotifier(
+                        selfInfo = selfInfo,
+                        onNavigateToMerge = { navigator.navigateBangumiMerge() },
+                    )
                 },
             )
         }
@@ -452,10 +425,8 @@ private fun TabContent(
 }
 
 /**
- * 主界面底部的通知堆叠: [top] (更新提示 / 版本过期锁定页) 在上, [bottom] (Bangumi 收藏冲突提示) 在下, 竖向排列.
+ * 主界面底部的通知堆叠: [top] (更新提示) 在上, [bottom] (Bangumi 收藏冲突提示) 在下, 竖向排列.
  * 两者各自持有 SnackbarHostState 且都是 Indefinite (手机上更新提示也是 snackbar), 若都锚在同一个 BottomCenter 会互相遮挡.
- *
- * 版本过期锁定页 (fillMaxSize) 也在 [top] 里, 用 weight 让它能占满剩余高度; 平时更新提示只占自身高度.
  */
 @Composable
 internal fun BottomNotifierStack(
@@ -470,79 +441,6 @@ internal fun BottomNotifierStack(
 }
 
 @Composable
-private fun BoxScope.UpdateNotifierWithVersionExpiryCheck() {
-    // Force check when version expired
-    val updateVm = viewModel { AppUpdateViewModel() }
-    val versionExpiryService = remember { KoinPlatform.getKoin().get<VersionExpiryService>() }
-    val expired by versionExpiryService.state.collectAsStateWithLifecycle(null)
-    LaunchedEffect(expired) {
-        if (expired != null) {
-            updateVm.startCheckLatestVersion(null)
-        }
-    }
-    if (expired != null) {
-        Surface(Modifier.fillMaxSize()) {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text(
-                    stringResource(Lang.settings_update_version_expired_title),
-                    Modifier.padding(all = 24.dp),
-                    style = MaterialTheme.typography.headlineSmall,
-                )
-
-                val latestVersion = expired?.latestVersion
-                Text(
-                    buildAnnotatedString {
-                        append(
-                            if (latestVersion != null) {
-                                stringResource(
-                                    Lang.settings_update_version_expired_message_with_latest,
-                                    latestVersion,
-                                )
-                            } else {
-                                stringResource(Lang.settings_update_version_expired_message)
-                            },
-                        )
-                        pushLink(
-                            LinkAnnotation.Url(
-                                "https://myani.org",
-                                styles = TextLinkStyles(style = SpanStyle(color = MaterialTheme.colorScheme.primary)),
-                            ),
-                        )
-                        append("https://myani.org")
-                    },
-                    Modifier.padding(horizontal = 24.dp),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-
-                val settingsVm = viewModel<SettingsViewModel> { SettingsViewModel() }
-                val asyncHandler = rememberAsyncHandler()
-                val toaster = LocalToaster.current
-                val clipboard = LocalClipboard.current
-
-                Row(
-                    Modifier.padding(horizontal = 24.dp).padding(top = 24.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        stringResource(Lang.settings_update_version_expired_import_settings_hint),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-
-                    OutlinedButton(
-                        {
-                            asyncHandler.launch {
-                                val data = settingsVm.cacheDirectoryGroupState.onGetBackupData()
-                                clipboard.setClipEntryText(data)
-                                toaster.toast(getString(Lang.settings_update_version_expired_copied_to_clipboard))
-                            }
-                        },
-                    ) {
-                        Text(stringResource(Lang.settings_update_version_expired_export_settings))
-                    }
-                }
-            }
-        }
-    }
-    UpdateNotifier(viewModel = updateVm)
+private fun UpdateNotifierEntry() {
+    UpdateNotifier(viewModel = viewModel { AppUpdateViewModel() })
 }

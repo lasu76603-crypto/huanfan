@@ -6,7 +6,7 @@ notices are retained; see LICENSE.
 
 Changes in this fork:
 
-- App name HuanFan, custom icon, package `com.mobius.huanfan`, version 2.0.0.
+- App name HuanFan, custom icon, package `com.mobius.huanfan`, version 2.0.1.
 - No built-in media sources: the two default source subscriptions and the
   default-enabled BT sources (MikanCN, dmhy) are removed, and the Mikan /
   MikanCN source factories are not registered. Users add their own authorized

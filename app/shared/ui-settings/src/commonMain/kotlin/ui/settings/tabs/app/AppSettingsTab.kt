@@ -9,15 +9,12 @@
 
 package me.him188.ani.app.ui.settings.tabs.app
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowOutward
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,8 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import me.him188.ani.app.data.models.danmaku.DanmakuFilterConfig
 import me.him188.ani.app.data.models.preference.BackgroundBehavior
 import me.him188.ani.app.data.models.preference.DesktopCloseBehavior
@@ -129,27 +124,8 @@ import me.him188.ani.app.ui.lang.settings_player_video_enhancement_default_descr
 import me.him188.ani.app.ui.lang.video_player_off
 import me.him188.ani.app.ui.lang.video_player_performance
 import me.him188.ani.app.ui.lang.video_player_quality
-import me.him188.ani.app.ui.lang.settings_update_auto_check
-import me.him188.ani.app.ui.lang.settings_update_auto_check_description
-import me.him188.ani.app.ui.lang.settings_update_auto_download
-import me.him188.ani.app.ui.lang.settings_update_auto_download_description
-import me.him188.ani.app.ui.lang.settings_update_check
-import me.him188.ani.app.ui.lang.settings_update_check_failed
-import me.him188.ani.app.ui.lang.settings_update_checking
 import me.him188.ani.app.ui.lang.settings_update_current_version
-import me.him188.ani.app.ui.lang.settings_update_in_app_download
-import me.him188.ani.app.ui.lang.settings_update_in_app_download_disabled
-import me.him188.ani.app.ui.lang.settings_update_in_app_download_enabled
-import me.him188.ani.app.ui.lang.settings_update_new_version
 import me.him188.ani.app.ui.lang.settings_update_software
-import me.him188.ani.app.ui.lang.settings_update_type
-import me.him188.ani.app.ui.lang.settings_update_type_alpha
-import me.him188.ani.app.ui.lang.settings_update_type_alpha_short
-import me.him188.ani.app.ui.lang.settings_update_type_beta
-import me.him188.ani.app.ui.lang.settings_update_type_beta_short
-import me.him188.ani.app.ui.lang.settings_update_type_stable
-import me.him188.ani.app.ui.lang.settings_update_type_stable_short
-import me.him188.ani.app.ui.lang.settings_update_up_to_date
 import me.him188.ani.app.ui.lang.settings_update_view_changelog
 import me.him188.ani.app.ui.lang.settings_watch_together_description
 import me.him188.ani.app.ui.lang.settings_watch_together_social
@@ -165,21 +141,16 @@ import me.him188.ani.app.ui.settings.framework.components.RowButtonItem
 import me.him188.ani.app.ui.settings.framework.components.SettingsScope
 import me.him188.ani.app.ui.settings.framework.components.SliderItem
 import me.him188.ani.app.ui.settings.framework.components.SwitchItem
-import me.him188.ani.app.ui.settings.framework.components.TextButtonItem
 import me.him188.ani.app.ui.settings.framework.components.TextItem
 import me.him188.ani.app.ui.settings.framework.createTestSettingsState
 import me.him188.ani.app.ui.settings.framework.rememberTestSettingsState
 import me.him188.ani.app.ui.settings.rendering.ReleaseClassIcon
 import me.him188.ani.app.ui.settings.rendering.guessReleaseClass
 import me.him188.ani.app.ui.settings.tabs.theme.ThemeGroup
-import me.him188.ani.app.ui.update.AppUpdateState
-import me.him188.ani.app.ui.update.AppUpdateViewModel
 import me.him188.ani.app.ui.update.NewVersion
-import me.him188.ani.app.ui.update.UpdateNotifier
 import me.him188.ani.utils.platform.annotations.TestOnly
 import me.him188.ani.utils.platform.isAndroid
 import me.him188.ani.utils.platform.isDesktop
-import me.him188.ani.utils.platform.isIos
 import me.him188.ani.utils.platform.isMobile
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.seconds
@@ -379,7 +350,6 @@ fun SettingsScope.SoftwareUpdateGroup(
     state: SoftwareUpdateGroupState,
     modifier: Modifier = Modifier,
 ) {
-    val autoUpdate: AppUpdateViewModel = viewModel { AppUpdateViewModel() }
     Group(title = { Text(stringResource(Lang.settings_update_software)) }, modifier = modifier) {
         TextItem(
             description = { Text(stringResource(Lang.settings_update_current_version)) },
@@ -390,116 +360,10 @@ fun SettingsScope.SoftwareUpdateGroup(
         val uriHandler = LocalUriHandler.current
         RowButtonItem(
             onClick = {
-                uriHandler.openUri(
-                    "https://github.com/open-ani/ani/releases/tag/v${currentAniBuildConfig.versionName}",
-                )
+                uriHandler.openUri("https://github.com/lasu76603-crypto/huanfan")
             },
             icon = { Icon(Icons.Rounded.ArrowOutward, null) },
         ) { Text(stringResource(Lang.settings_update_view_changelog)) }
-        HorizontalDividerItem()
-        val updateSettings by state.updateSettings
-        SwitchItem(
-            updateSettings.autoCheckUpdate,
-            onCheckedChange = {
-                state.updateSettings.update(updateSettings.copy(autoCheckUpdate = !updateSettings.autoCheckUpdate))
-            },
-            title = { Text(stringResource(Lang.settings_update_auto_check)) },
-            description = { Text(stringResource(Lang.settings_update_auto_check_description)) },
-        )
-        HorizontalDividerItem()
-        DropdownItem(
-            selected = { updateSettings.releaseClass },
-            values = { ReleaseClass.enabledEntries },
-            itemText = {
-                when (it) {
-                    ReleaseClass.ALPHA -> Text(stringResource(Lang.settings_update_type_alpha))
-                    ReleaseClass.BETA -> Text(stringResource(Lang.settings_update_type_beta))
-                    ReleaseClass.RC, // RC 实际上不会有
-                    ReleaseClass.STABLE -> Text(stringResource(Lang.settings_update_type_stable))
-                }
-            },
-            exposedItemText = {
-                when (it) {
-                    ReleaseClass.ALPHA -> Text(stringResource(Lang.settings_update_type_alpha_short))
-                    ReleaseClass.BETA -> Text(stringResource(Lang.settings_update_type_beta_short))
-                    ReleaseClass.RC, // RC 实际上不会有
-                    ReleaseClass.STABLE -> Text(stringResource(Lang.settings_update_type_stable_short))
-                }
-            },
-            onSelect = {
-                state.updateSettings.update(updateSettings.copy(releaseClass = it))
-            },
-            itemIcon = {
-                ReleaseClassIcon(it)
-            },
-            title = { Text(stringResource(Lang.settings_update_type)) },
-        )
-        if (!LocalPlatform.current.isIos()) {
-            HorizontalDividerItem()
-            SwitchItem(
-                updateSettings.inAppDownload,
-                { state.updateSettings.update(updateSettings.copy(inAppDownload = it)) },
-                title = { Text(stringResource(Lang.settings_update_in_app_download)) },
-                description = {
-                    if (updateSettings.inAppDownload) {
-                        Text(stringResource(Lang.settings_update_in_app_download_enabled))
-                    } else {
-                        Text(stringResource(Lang.settings_update_in_app_download_disabled))
-                    }
-                },
-                enabled = updateSettings.autoCheckUpdate,
-            )
-            AniAnimatedVisibility(updateSettings.inAppDownload) {
-                Column {
-                    HorizontalDividerItem()
-                    SwitchItem(
-                        updateSettings.autoDownloadUpdate,
-                        { state.updateSettings.update(updateSettings.copy(autoDownloadUpdate = it)) },
-                        title = { Text(stringResource(Lang.settings_update_auto_download)) },
-                        description = { Text(stringResource(Lang.settings_update_auto_download_description)) },
-                        enabled = updateSettings.autoCheckUpdate,
-                    )
-                }
-            }
-        }
-        HorizontalDividerItem()
-
-        val updatePresentation by autoUpdate.presentationFlow.collectAsStateWithLifecycle()
-        TextButtonItem(
-            onClick = {
-                if (updatePresentation.isCheckingUpdate) {
-                    return@TextButtonItem
-                }
-                autoUpdate.startCheckLatestVersion(uriHandler)
-            },
-            title = {
-                when {
-                    updatePresentation.isCheckingUpdate -> {
-                        Text(stringResource(Lang.settings_update_checking))
-                    }
-
-                    updatePresentation.checkUpdateError != null -> {
-                        Text(stringResource(Lang.settings_update_check_failed))
-                    }
-
-                    updatePresentation.state is AppUpdateState.HasNewVersion -> {
-                        val newVersion = updatePresentation.newVersion
-                        if (newVersion != null) {
-                            Text(stringResource(Lang.settings_update_new_version, newVersion.name))
-                        } else {
-                            Text(stringResource(Lang.settings_update_up_to_date))
-                        }
-                    }
-
-                    else -> {
-                        Text(stringResource(Lang.settings_update_check))
-                    }
-                }
-            },
-        )
-        Box(Modifier.fillMaxWidth()) {
-            UpdateNotifier(autoUpdate)
-        }
     }
 }
 

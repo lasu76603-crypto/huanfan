@@ -33,6 +33,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -200,48 +201,41 @@ internal fun GlassNavigationBar(
                                 }
                             }
 
-                            // 上下粉色辉光，多层外扩近似 blur
-                            val inactiveW = 30.dp.toPx()
-                            val inactiveH = 10.dp.toPx()
-                            val activeW = pillW * 0.8f
-                            val activeH = pillH * 0.5f
-                            val inactiveCorner = 10.dp.toPx()
-
-                            for (i in 0 until n) {
-                                val effectiveIndex = if (isDragging && dragStartIndex >= 0) {
-                                    (dragStartIndex * cellWidth + dragOffsetPx) / cellWidth
-                                } else {
-                                    animatedIndex
-                                }
-                                val p = if (selectedIndex >= 0 || isDragging) {
-                                    (1f - abs(effectiveIndex - i)).coerceIn(0f, 1f)
-                                } else {
-                                    0f
-                                }
-                                val w = inactiveW + (activeW - inactiveW) * p
-                                val h = inactiveH + (activeH - inactiveH) * p
-                                val cr = inactiveCorner + (radius - inactiveCorner) * p
-                                val cx = (i + 0.5f) * cellWidth
-                                val topCy = pillTop + (pillH / 4f) * p
-                                val bottomCy = pillBottom - (pillH / 4f) * p
-
-                                for (ring in 0..2) {
-                                    val e = ring * 3.dp.toPx()
-                                    if (p <= 0.01f) continue
-                                    val alpha = 0.22f * p / (ring + 1)
-                                    drawRoundRect(
-                                        color = glowColor.copy(alpha = alpha),
-                                        topLeft = Offset(cx - w / 2f - e, topCy - h / 2f - e),
-                                        size = Size(w + e * 2, h + e * 2),
-                                        cornerRadius = CornerRadius(cr + e, cr + e),
-                                    )
-                                    drawRoundRect(
-                                        color = glowColor.copy(alpha = alpha),
-                                        topLeft = Offset(cx - w / 2f - e, bottomCy - h / 2f - e),
-                                        size = Size(w + e * 2, h + e * 2),
-                                        cornerRadius = CornerRadius(cr + e, cr + e),
-                                    )
-                                }
+                            // 上下贴边渐变光晕: 贴胶囊边缘最亮, 向外衰减到透明
+                            if (hasPill) {
+                                val glowW = pillW * 0.8f
+                                val glowLeft = pillLeft + pillW / 2f - glowW / 2f
+                                val glowCorner = CornerRadius(10.dp.toPx(), 10.dp.toPx())
+                                val topGlowTop = pillTop - 4.dp.toPx()
+                                val topGlowBottom = pillTop + 2.dp.toPx()
+                                drawRoundRect(
+                                    brush = Brush.verticalGradient(
+                                        colors = listOf(
+                                            glowColor.copy(alpha = 0f),
+                                            glowColor.copy(alpha = 0.45f),
+                                        ),
+                                        startY = topGlowTop,
+                                        endY = topGlowBottom,
+                                    ),
+                                    topLeft = Offset(glowLeft, topGlowTop),
+                                    size = Size(glowW, topGlowBottom - topGlowTop),
+                                    cornerRadius = glowCorner,
+                                )
+                                val bottomGlowTop = pillBottom - 2.dp.toPx()
+                                val bottomGlowBottom = pillBottom + 4.dp.toPx()
+                                drawRoundRect(
+                                    brush = Brush.verticalGradient(
+                                        colors = listOf(
+                                            glowColor.copy(alpha = 0.45f),
+                                            glowColor.copy(alpha = 0f),
+                                        ),
+                                        startY = bottomGlowTop,
+                                        endY = bottomGlowBottom,
+                                    ),
+                                    topLeft = Offset(glowLeft, bottomGlowTop),
+                                    size = Size(glowW, bottomGlowBottom - bottomGlowTop),
+                                    cornerRadius = glowCorner,
+                                )
                             }
 
                             if (hasPill) {

@@ -112,7 +112,7 @@ fun HttpClientProvider.get(
         add(UseAniTokenFeature.withValue(useAniToken))
         add(AniInstallIdFeature.withValue(useAniInstallId))
         add(SseFeature.withValue(useSse))
-        add(VersionExpiryFeature.withValue(true))
+        add(VersionExpiryFeature.withValue(false))
         add(DistributionChannelFeature.withValue { distroChannel })
         if (cookieJar != null) add(CookieJarFeature.withValue(cookieJar))
         if (identityRegistry != null) add(WebSourceIdentityFeature.withValue(identityRegistry))

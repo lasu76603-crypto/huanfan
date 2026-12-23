@@ -19,6 +19,7 @@ import kotlinx.io.IOException
 import kotlinx.serialization.json.Json
 import me.him188.ani.app.data.network.protocol.ReleaseClass
 import me.him188.ani.app.data.network.protocol.ReleaseUpdatesDetailedResponse
+import me.him188.ani.app.platform.UPSTREAM_BASELINE_VERSION
 import me.him188.ani.app.platform.currentAniBuildConfig
 import me.him188.ani.app.tools.TimeFormatter
 import me.him188.ani.utils.coroutines.withExceptionCollector
@@ -78,7 +79,7 @@ class UpdateChecker(
 //                appendPathSegments("v1/updates/incremental")
 //            }
 //            val platform = currentPlatform
-//            parameter("clientVersion", currentAniBuildConfig.versionName)
+//            parameter("clientVersion", UPSTREAM_BASELINE_VERSION)
 //            parameter("clientArch", platform.arch.displayName)
 //            parameter("releaseClass", "beta")
 //        }.bodyAsChannel().toInputStream().use {
@@ -91,7 +92,7 @@ class UpdateChecker(
                 appendPathSegments("v1/updates/incremental/details")
             }
             val platform = currentPlatform()
-            parameter("clientVersion", currentAniBuildConfig.versionName)
+            parameter("clientVersion", UPSTREAM_BASELINE_VERSION)
             parameter("clientPlatform", platform.updateClientPlatform())
             parameter("clientArch", platform.arch.displayName)
             parameter("releaseClass", releaseClass.name)
