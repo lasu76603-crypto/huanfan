@@ -2,6 +2,9 @@ name: HuanFan Emu Build
 
 on:
   workflow_dispatch:
+  push:
+    branches: [huanfan]
+    paths: ['.github/workflows/huanfan-emu-build.yml']
 
 permissions:
   contents: read
