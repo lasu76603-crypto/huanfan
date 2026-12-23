@@ -20,7 +20,7 @@ import me.him188.ani.utils.platform.isIos
 @Immutable
 @Serializable
 data class UpdateSettings(
-    val autoCheckUpdate: Boolean = true,
+    val autoCheckUpdate: Boolean = false,
     val releaseClass: ReleaseClass = ReleaseClass.STABLE,
     val autoDownloadUpdate: Boolean = false,
     /**

@@ -101,7 +101,7 @@ fun AniNavigationSuite(
                 withDoubleClick(onClick = item.onClick, item.onDoubleClick)
             }
             GlassNavigationBar(
-                items = scope.itemList,
+                items = List(scope.itemList.size) { scope.itemList[it] },
                 onItemClick = { item ->
                     clickHandlers.getOrNull(scope.itemList.indexOf(item))?.invoke()
                 },
