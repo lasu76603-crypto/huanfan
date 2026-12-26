@@ -235,8 +235,8 @@ fun VideoScaffold(
                                         .matchParentSize()
                                         .background(
                                             Brush.verticalGradient(
-                                                0f to Color.Transparent.copy(0.72f),
-                                                0.32f to Color.Transparent.copy(0.45f),
+                                                0f to Color.Black.copy(alpha = 0.80f),
+                                                0.50f to Color.Black.copy(alpha = 0.50f),
                                                 1f to Color.Transparent,
                                             ),
                                         ),
@@ -339,8 +339,8 @@ fun VideoScaffold(
                                         .background(
                                             Brush.verticalGradient(
                                                 0f to Color.Transparent,
-                                                1 - 0.32f to Color.Transparent.copy(0.45f),
-                                                1f to Color.Transparent.copy(0.72f),
+                                                1 - 0.32f to Color.Black.copy(alpha = 0.45f),
+                                                1f to Color.Black.copy(alpha = 0.72f),
                                             ),
                                         ),
                                 ) {

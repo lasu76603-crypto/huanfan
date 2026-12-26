@@ -32,7 +32,11 @@ final class EnhancedPlayerView: UIView {
         backgroundColor = .black
         playerLayer.player = player
         itemObservation = player.observe(\.currentItem, options: [.initial, .new]) { [weak self] _, _ in
-            self?.attachItem()
+            if Thread.isMainThread {
+                self?.attachItem()
+            } else {
+                DispatchQueue.main.async { self?.attachItem() }
+            }
         }
         let center = NotificationCenter.default
         notifications.append(center.addObserver(forName: AVPlayerItem.mediaSelectionDidChangeNotification, object: nil, queue: .main) { [weak self] notification in

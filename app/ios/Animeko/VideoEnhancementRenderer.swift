@@ -136,8 +136,9 @@ final class RawMetalRenderer: NSObject, MTKViewDelegate {
     }
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) { needsRedraw = true }
     func draw(in view: MTKView) {
-        guard failure == nil, let output else { return }
-        let requestedTime = output.itemTime(forHostTime: CACurrentMediaTime() + 1.0 / Double(view.preferredFramesPerSecond))
+        guard failure == nil, let output, view.drawableSize.width > 0, view.drawableSize.height > 0 else { return }
+        let fps = max(view.preferredFramesPerSecond, 1)
+        let requestedTime = output.itemTime(forHostTime: CACurrentMediaTime() + 1.0 / Double(fps))
         var newFrame = false
         if output.hasNewPixelBuffer(forItemTime: requestedTime) {
             var displayTime = CMTime.zero
@@ -253,7 +254,9 @@ final class RawMetalRenderer: NSObject, MTKViewDelegate {
                 let milliseconds = (buffer.gpuEndTime - buffer.gpuStartTime) * 1000
                 Task { @MainActor in
                     guard self.generation == submittedGeneration else { return }
-                    self.maxGpuMilliseconds = max(self.maxGpuMilliseconds, milliseconds)
+                    if buffer.status == .completed && milliseconds >= 0 {
+                        self.maxGpuMilliseconds = max(self.maxGpuMilliseconds, milliseconds)
+                    }
                     if let error = buffer.error { self.failure = error.localizedDescription }
                     if frameWasEnhanced && buffer.status == .completed { self.onEnhancedFrame?(enhancedMode) }
                 }

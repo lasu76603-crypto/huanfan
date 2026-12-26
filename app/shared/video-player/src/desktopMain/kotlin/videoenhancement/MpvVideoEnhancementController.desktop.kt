@@ -85,6 +85,7 @@ private class MpvVideoEnhancementController(
         viewportSize: VideoDimensions?,
     ): VideoEnhancementMode {
         val needsUpscale = videoSize != null && viewportSize != null &&
+                videoSize.width > 0 && videoSize.height > 0 &&
                 minOf(
                     viewportSize.width.toDouble() / videoSize.width,
                     viewportSize.height.toDouble() / videoSize.height,

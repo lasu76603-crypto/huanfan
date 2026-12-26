@@ -51,7 +51,7 @@ fun MaterialThemeFromPaletteAndImage(
 
     var colorScheme by remember { mutableStateOf<ColorScheme?>(null) }
 
-    LaunchedEffect(palette, image) {
+    LaunchedEffect(palette, image, isDark, useBlackBackground) {
         val primaryColor = palette?.vibrantSwatch?.color
             ?: image?.let { withContext(Dispatchers.Default) { it.resize(64, 64).themeColor() } }
             ?: return@LaunchedEffect

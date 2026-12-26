@@ -33,7 +33,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -118,7 +117,6 @@ internal fun GlassNavigationBar(
     // 杂志风: 群青浅底胶囊 + 细线描边, 无辉光.
     val pillFill = if (isDark) Color(0xFF2456C8).copy(alpha = 0.30f) else Color(0xFFE4EBFF)
     val borderColor = if (isDark) Color(0xFF2456C8).copy(alpha = 0.78f) else Color(0xFF2456C8).copy(alpha = 0.42f)
-    val glowColor = Color.Transparent
 
     Box(
         modifier
@@ -155,61 +153,75 @@ internal fun GlassNavigationBar(
                             var dragging = false
                             var currentOffset = 0f
                             var released = false
+                            var lastPosition = down.position
 
-                            while (true) {
-                                val event = awaitPointerEvent()
-                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                                if (!change.pressed) {
-                                    released = true
-                                    break
-                                }
-                                if (canDrag) {
-                                    val dx = change.position.x - down.position.x
-                                    if (!dragging && abs(dx) > slop) {
-                                        dragging = true
-                                        isDragging = true
-                                        dragStartIndex = startIndex
-                                        dragOffsetPx = 0f
+                            try {
+                                while (true) {
+                                    val event = awaitPointerEvent()
+                                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                    lastPosition = change.position
+                                    if (!change.pressed) {
+                                        released = true
+                                        break
                                     }
-                                    if (dragging) {
-                                        // 阻尼 + 两端橡皮筋
-                                        val rawLeft = startBase + dx * 0.85f
-                                        val desiredLeft = when {
-                                            rawLeft < 0f -> rawLeft * 0.3f
-                                            rawLeft > maxBase -> maxBase + (rawLeft - maxBase) * 0.3f
-                                            else -> rawLeft
+                                    if (canDrag) {
+                                        val dx = change.position.x - down.position.x
+                                        if (!dragging && abs(dx) > slop) {
+                                            dragging = true
+                                            isDragging = true
+                                            dragStartIndex = startIndex
+                                            dragOffsetPx = 0f
                                         }
-                                        currentOffset = desiredLeft - startBase
-                                        dragOffsetPx = currentOffset
-                                        change.consume()
+                                        if (dragging) {
+                                            // 阻尼 + 两端橡皮筋
+                                            val rawLeft = startBase + dx * 0.85f
+                                            val desiredLeft = when {
+                                                rawLeft < 0f -> rawLeft * 0.3f
+                                                rawLeft > maxBase -> maxBase + (rawLeft - maxBase) * 0.3f
+                                                else -> rawLeft
+                                            }
+                                            currentOffset = desiredLeft - startBase
+                                            dragOffsetPx = currentOffset
+                                            change.consume()
+                                        }
                                     }
                                 }
-                            }
 
-                            if (dragging) {
-                                val target = ((startBase + currentOffset) / cellWidth)
-                                    .roundToInt().coerceIn(0, items.lastIndex)
-                                // 先定落点再清拖拽偏移, 胶囊不跳回旧格
-                                settlingIndex = if (items[target].enabled) target else startIndex
-                                isDragging = false
-                                dragStartIndex = -1
-                                dragOffsetPx = 0f
-                                // 拖回原位不误切
-                                if (target != startIndex && items[target].enabled) {
-                                    currentOnItemClick(items[target])
+                                if (dragging) {
+                                    val target = ((startBase + currentOffset) / cellWidth)
+                                        .roundToInt().coerceIn(0, items.lastIndex)
+                                    // 先定落点再清拖拽偏移, 胶囊不跳回旧格
+                                    settlingIndex = if (items[target].enabled) target else startIndex
+                                    isDragging = false
+                                    dragStartIndex = -1
+                                    dragOffsetPx = 0f
+                                    // 拖回原位不误切
+                                    if (target != startIndex && items[target].enabled) {
+                                        currentOnItemClick(items[target])
+                                    }
+                                } else if (released) {
+                                    val inBarY = lastPosition.y in 0f..size.height.toFloat()
+                                    val releaseIndex = (lastPosition.x / cellWidth).toInt()
+                                    val inSameCell = lastPosition.x >= 0f && releaseIndex == startIndex
+                                    if (inBarY && inSameCell && startItem.enabled) {
+                                        currentOnItemClick(startItem)
+                                    }
                                 }
-                            } else if (released) {
-                                if (startItem.enabled) currentOnItemClick(startItem)
+                            } finally {
+                                if (dragging) {
+                                    isDragging = false
+                                    dragStartIndex = -1
+                                    dragOffsetPx = 0f
+                                }
                             }
                         }
                     },
             ) {
-                // 胶囊、辉光、高光都在内容下层
+                // 胶囊、高光都在内容下层
                 Box(
                     Modifier
                         .fillMaxSize()
                         .drawBehind {
-                            val n = items.size
                             val inset = 10.dp.toPx()
                             val radius = 22.dp.toPx()
                             val pillW = cellWidth - inset * 2
@@ -224,43 +236,6 @@ internal fun GlassNavigationBar(
                                     animatedIndex * cellWidth
                                 }
                                 ) + inset
-
-                            // 上下贴边渐变光晕: 贴胶囊边缘最亮, 向外衰减到透明
-                            if (hasPill) {
-                                val glowW = pillW * 0.8f
-                                val glowLeft = pillLeft + pillW / 2f - glowW / 2f
-                                val glowCorner = CornerRadius(10.dp.toPx(), 10.dp.toPx())
-                                val topGlowTop = pillTop - 4.dp.toPx()
-                                val topGlowBottom = pillTop + 2.dp.toPx()
-                                drawRoundRect(
-                                    brush = Brush.verticalGradient(
-                                        colors = listOf(
-                                            glowColor.copy(alpha = 0f),
-                                            glowColor.copy(alpha = 0.18f),
-                                        ),
-                                        startY = topGlowTop,
-                                        endY = topGlowBottom,
-                                    ),
-                                    topLeft = Offset(glowLeft, topGlowTop),
-                                    size = Size(glowW, topGlowBottom - topGlowTop),
-                                    cornerRadius = glowCorner,
-                                )
-                                val bottomGlowTop = pillBottom - 2.dp.toPx()
-                                val bottomGlowBottom = pillBottom + 4.dp.toPx()
-                                drawRoundRect(
-                                    brush = Brush.verticalGradient(
-                                        colors = listOf(
-                                            glowColor.copy(alpha = 0.18f),
-                                            glowColor.copy(alpha = 0f),
-                                        ),
-                                        startY = bottomGlowTop,
-                                        endY = bottomGlowBottom,
-                                    ),
-                                    topLeft = Offset(glowLeft, bottomGlowTop),
-                                    size = Size(glowW, bottomGlowBottom - bottomGlowTop),
-                                    cornerRadius = glowCorner,
-                                )
-                            }
 
                             if (hasPill) {
                                 // 玻璃胶囊

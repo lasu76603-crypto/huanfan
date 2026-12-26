@@ -608,7 +608,7 @@ fun PlayerGestureHost(
         Row(
             Modifier.align(Alignment.TopCenter)
                 .systemGesturesPadding()
-                .padding(top = 16.dp),
+                .padding(top = if (isFullscreen) 76.dp else 16.dp),
         ) {
             GestureIndicator(indicatorState, swipeSeekerState = seekerState)
         }
